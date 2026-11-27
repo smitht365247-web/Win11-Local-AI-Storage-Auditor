@@ -1,30 +1,35 @@
-# Windows 11 Local AI Storage Auditor (v1.2)
+# Windows 11 Local AI Storage Auditor (Portable)
 
-Strictly read-only Windows 10/11 PowerShell utility that audits disk space consumed by local AI caches and model stores with zero installs and zero Python dependencies (Windows PowerShell 5.1 compatible).
+**Free, 100% offline, zero-install Windows 10/11 PowerShell utility** that audits SSD space used by Ollama, HuggingFace, Whisper, PyTorch, and pip caches and flags oversized or orphaned model blobs - strictly read-only, no Python or Docker required (Windows PowerShell 5.1 compatible).
 
-## What It Scans
-- **Ollama** (`%OLLAMA_MODELS%` or `%USERPROFILE%\.ollama`)
-- **HuggingFace** (`%HF_HOME%` or `%USERPROFILE%\.cache\huggingface`)
-- **Whisper** (`%USERPROFILE%\.cache\whisper`)
-- **PyTorch** (`%TORCH_HOME%` or `%USERPROFILE%\.cache\torch`)
-- **pip** (`%LOCALAPPDATA%\pip\Cache`)
-- Any optional extra paths via `-ExtraPaths`
-
-## Features
-- Exact size totals in GB and file counts per cache directory.
-- Flags large model blobs (default >= 2.0 GB, configurable via `-LargeFileThresholdGB`) and orphaned/incomplete downloads (`*.partial`, `*.tmp`, `*.incomplete`, `*-partial-*`).
-- Exports Excel-ready UTF-8 (BOM) CSV reports (`ai_storage_audit_*.csv` and `ai_storage_flagged_*.csv`).
-- Safe for spaces, `[brackets]`, bare drive roots, and UTF-8/CJK filenames (`-LiteralPath`).
+- **Verified Release ZIP (Gumroad `$0+`):** https://smitht365.gumroad.com/l/zhagpn
+- **GitHub Releases:** https://github.com/smitht365247-web/Win11-Local-AI-Storage-Auditor/releases
 
 ## Quick Start
-1. Unzip the archive.
-2. Double-click `RUN_STORAGE_AUDITOR.bat`.
-3. Press Enter to scan standard AI cache locations, or paste an extra folder path.
+1. Download the latest verified ZIP from [GitHub Releases](https://github.com/smitht365247-web/Win11-Local-AI-Storage-Auditor/releases) or [Gumroad](https://smitht365.gumroad.com/l/zhagpn).
+2. Right-click the `.zip` -> **Properties** -> check **Unblock** -> **Apply / OK**, then extract.
+3. Double-click `RUN_STORAGE_AUDITOR.bat` (or run `Audit-AI-Storage.ps1` in PowerShell) to generate console + Excel-ready UTF-8 CSV reports (`ai_storage_audit_*.csv` and `ai_storage_flagged_*.csv`).
 
-## Windows SmartScreen Unblock Instructions
-Because `.bat` and `.ps1` files downloaded from the internet are unsigned, Windows SmartScreen may show "Windows protected your PC" on first run:
+## Free Scanner vs. Paid Pro Toolkit
+| Capability | Storage Auditor (`$0+` Free) | [Ollama 1-Click Command Center (`$19`)](https://smitht365.gumroad.com/l/lfbyfh) | [3-in-1 Local AI Suite (`$29`, Save `$28`)](https://smitht365.gumroad.com/l/pfsgkz) |
+| :--- | :---: | :---: | :---: |
+| Audit Ollama, HF, Whisper, PyTorch & pip cache sizes | Yes | - | - |
+| Flag `>= 2 GB` blobs & partial/orphaned downloads | Yes | - | - |
+| Safe, reversible `OLLAMA_MODELS` drive mover with rollback | - | Yes | Yes |
+| Ollama health wizard, tokens/sec benchmark & model manager | - | Yes | Yes |
+| Plus Local Whisper Studio + MCP Config Manager | - | - | Yes |
+
+## Windows SmartScreen Unblock Note
+Because `.bat` and `.ps1` scripts downloaded from the internet are unsigned, Windows SmartScreen may show *"Windows protected your PC"* on first run:
 - **Option A:** Click **More info** -> **Run anyway**.
 - **Option B:** Right-click the `.zip` before extracting -> **Properties** -> check **Unblock** -> **Apply / OK** -> extract.
+## More Free Windows 11 PowerShell Tools (100% Offline, Zero-Install)
+- **Ollama Hardware & Model Fit Checker** - [GitHub](https://github.com/smitht365247-web/windows11-ollama-hardware-fit-checker) | [Gumroad ($0+)](https://smitht365.gumroad.com/l/rkhkom)
+- **Local AI Storage Auditor** - [GitHub](https://github.com/smitht365247-web/Win11-Local-AI-Storage-Auditor) | [Gumroad ($0+)](https://smitht365.gumroad.com/l/zhagpn)
+- **MCP Config Health Scanner** - [GitHub](https://github.com/smitht365247-web/windows11-mcp-agent-config-scanner) | [Gumroad ($0+)](https://smitht365.gumroad.com/l/ofxozx)
+- **Secret & Hardcoded Path Leak Scanner** - [GitHub](https://github.com/smitht365247-web/Win11-Secret-Path-Leak-Scanner) | [Gumroad ($0+)](https://smitht365.gumroad.com/l/aaymt)
+- **Local Whisper Preflight Checker** - [GitHub](https://github.com/smitht365247-web/windows11-whisper-preflight-checker) | [Gumroad ($0+)](https://smitht365.gumroad.com/l/inttob)
+- **Single-Folder SHA-256 Hash Checker** - [GitHub](https://github.com/smitht365247-web/windows11-sha256-hash-checker) | [Gumroad ($0+)](https://smitht365.gumroad.com/l/olkmxs)
+- **Bloat, Telemetry & Privacy Scanner** - [GitHub](https://github.com/smitht365247-web/windows11-bloat-privacy-scanner) | [Gumroad ($0+)](https://smitht365.gumroad.com/l/fydryu)
 
-## Gumroad Listing
-- https://smitht365.gumroad.com/l/zhagpn
+Browse all 15 portable Windows 10/11 toolkits & bundles: https://smitht365.gumroad.com

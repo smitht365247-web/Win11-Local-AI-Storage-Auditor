@@ -1,0 +1,6 @@
+v1.0 (2026-11-25)
+- Initial read-only release: audits Ollama, HuggingFace, Whisper, PyTorch,
+  and pip caches plus optional -ExtraPaths.
+- Outputs console table + UTF-8 BOM CSV summary and flagged large/orphaned
+  model blob report.
+- Windows PowerShell 5.1 compatible with -LiteralPath and MIT LICENSE.txt.

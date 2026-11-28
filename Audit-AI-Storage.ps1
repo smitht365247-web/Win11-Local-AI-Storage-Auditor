@@ -1,8 +1,9 @@
 ﻿<#
 .SYNOPSIS
-    Hardened v1.0: Strictly read-only Windows 10/11 Local AI storage auditor.
+    Hardened v1.2: Strictly read-only Windows 10/11 Local AI storage auditor.
     Scans Ollama, HuggingFace, Whisper, PyTorch, and pip caches (plus optional
-    -ExtraPaths), calculates exact sizes in GB, flags large/orphaned model blobs,
+    -ExtraPaths) using a stack-based reparse-point-skipping walker, captures
+    unreadable/long-path errors in SkippedPaths, flags large/orphaned blobs,
     and writes a console table + UTF-8 CSV report (Windows PowerShell 5.1 compatible).
 #>
 [CmdletBinding()]
@@ -76,12 +77,13 @@ foreach ($ep in $ExtraPaths) {
     $targets += @{ Category = ("Extra_" + $extraIdx); Path = $cleanEp }
 }
 
-Write-Host "Scanning local AI model & cache directories (read-only)..." -ForegroundColor Cyan
+Write-Host "Scanning local AI model & cache directories (v1.2, read-only)..." -ForegroundColor Cyan
 
 $largeThresholdBytes = [int64]([math]::Round($LargeFileThresholdGB * 1GB))
 $summaryRows = New-Object System.Collections.Generic.List[object]
 $flaggedRows = New-Object System.Collections.Generic.List[object]
 $grandTotalBytes = [int64]0
+$totalSkippedPaths = 0
 
 foreach ($t in $targets) {
     $cat = $t.Category
@@ -94,6 +96,7 @@ foreach ($t in $targets) {
             FileCount    = 0
             SizeGB       = 0.0
             FlaggedCount = 0
+            SkippedPaths = 0
         })
         continue
     }
@@ -101,36 +104,67 @@ foreach ($t in $targets) {
     $resolved = (Resolve-Path -LiteralPath $scanPath).ProviderPath
     if ($resolved -match '^[A-Za-z]:$') { $resolved += '\' }
 
-    $files = @(Get-ChildItem -LiteralPath $resolved -File -Recurse -Force -ErrorAction SilentlyContinue)
+    # Stack-based walker that skips directory reparse points/junctions and tracks unreadable/long-path errors
+    $dirStack = New-Object 'System.Collections.Generic.Stack[string]'
+    $dirStack.Push($resolved)
     $catBytes = [int64]0
+    $catFiles = 0
     $catFlagged = 0
+    $catSkipped = 0
 
-    foreach ($f in $files) {
-        $catBytes += [int64]$f.Length
-        $isOrphan = ($f.Name -match '(?i)(\.partial$|\.tmp$|\.incomplete$|-partial-)')
-        $isLarge  = ($f.Length -ge $largeThresholdBytes)
-        if ($isOrphan -or $isLarge) {
-            $catFlagged++
-            $reason = if ($isOrphan -and $isLarge) { "ORPHAN_AND_LARGE" } elseif ($isOrphan) { "ORPHAN_PARTIAL" } else { "LARGE_BLOB" }
-            $flaggedRows.Add([PSCustomObject]@{
-                Category     = $cat
-                FlagReason   = $reason
-                SizeGB       = [math]::Round(($f.Length / 1GB), 4)
-                SizeMB       = [math]::Round(($f.Length / 1MB), 2)
-                FilePath     = $f.FullName
-                LastWriteUtc = $f.LastWriteTimeUtc.ToString("yyyy-MM-ddTHH:mm:ssZ")
-            })
+    while ($dirStack.Count -gt 0) {
+        $currDir = $dirStack.Pop()
+        try {
+            $subDirs = @(Get-ChildItem -LiteralPath $currDir -Directory -Force -ErrorAction Stop)
+            foreach ($sd in $subDirs) {
+                if ($sd.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+                    $catSkipped++
+                    continue
+                }
+                $dirStack.Push($sd.FullName)
+            }
+        } catch {
+            $catSkipped++
+        }
+        try {
+            $filesInDir = @(Get-ChildItem -LiteralPath $currDir -File -Force -ErrorAction Stop)
+            foreach ($f in $filesInDir) {
+                if ($f.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+                    $catSkipped++
+                    continue
+                }
+                $catFiles++
+                $catBytes += [int64]$f.Length
+                $isOrphan = ($f.Name -match '(?i)(\.partial$|\.tmp$|\.incomplete$|-partial-)')
+                $isLarge  = ($f.Length -ge $largeThresholdBytes)
+                if ($isOrphan -or $isLarge) {
+                    $catFlagged++
+                    $reason = if ($isOrphan -and $isLarge) { "ORPHAN_AND_LARGE" } elseif ($isOrphan) { "ORPHAN_PARTIAL" } else { "LARGE_BLOB" }
+                    $flaggedRows.Add([PSCustomObject]@{
+                        Category     = $cat
+                        FlagReason   = $reason
+                        SizeGB       = [math]::Round(($f.Length / 1GB), 4)
+                        SizeMB       = [math]::Round(($f.Length / 1MB), 2)
+                        FilePath     = $f.FullName
+                        LastWriteUtc = $f.LastWriteTimeUtc.ToString("yyyy-MM-ddTHH:mm:ssZ")
+                    })
+                }
+            }
+        } catch {
+            $catSkipped++
         }
     }
 
     $grandTotalBytes += $catBytes
+    $totalSkippedPaths += $catSkipped
     $summaryRows.Add([PSCustomObject]@{
         Category     = $cat
         Path         = $resolved
         Status       = "SCANNED"
-        FileCount    = $files.Count
+        FileCount    = $catFiles
         SizeGB       = [math]::Round(($catBytes / 1GB), 4)
         FlaggedCount = $catFlagged
+        SkippedPaths = $catSkipped
     })
 }
 
@@ -138,13 +172,13 @@ $stamp = Get-Date -Format "yyyyMMdd_HHmmss"
 $summaryCsv = Join-Path $OutputFolder ("ai_storage_audit_{0}.csv" -f $stamp)
 $flaggedCsv = Join-Path $OutputFolder ("ai_storage_flagged_{0}.csv" -f $stamp)
 
-Export-ToolkitCsv -Rows $summaryRows -LiteralPath $summaryCsv -Columns @("Category", "Path", "Status", "FileCount", "SizeGB", "FlaggedCount")
+Export-ToolkitCsv -Rows $summaryRows -LiteralPath $summaryCsv -Columns @("Category", "Path", "Status", "FileCount", "SizeGB", "FlaggedCount", "SkippedPaths")
 Export-ToolkitCsv -Rows $flaggedRows -LiteralPath $flaggedCsv -Columns @("Category", "FlagReason", "SizeGB", "SizeMB", "FilePath", "LastWriteUtc")
 
 Write-Host ""
-Write-Host "LOCAL AI STORAGE AUDIT SUMMARY (v1.0 - READ-ONLY)" -ForegroundColor Cyan
-$summaryRows | Format-Table Category, Status, FileCount, SizeGB, FlaggedCount, Path -AutoSize | Out-String | Write-Host
-Write-Host ("Total Scanned Footprint: {0} GB | Flagged Large/Orphaned Files: {1}" -f ([math]::Round($grandTotalBytes / 1GB, 4)), $flaggedRows.Count) -ForegroundColor Green
+Write-Host "LOCAL AI STORAGE AUDIT SUMMARY (v1.2 - READ-ONLY)" -ForegroundColor Cyan
+$summaryRows | Format-Table Category, Status, FileCount, SizeGB, FlaggedCount, SkippedPaths, Path -AutoSize | Out-String | Write-Host
+Write-Host ("Total Scanned Footprint: {0} GB | Flagged Files: {1} | SkippedPaths: {2}" -f ([math]::Round($grandTotalBytes / 1GB, 4)), $flaggedRows.Count, $totalSkippedPaths) -ForegroundColor Green
 Write-Host "Summary CSV: $summaryCsv" -ForegroundColor Green
 Write-Host "Flagged CSV: $flaggedCsv" -ForegroundColor Green
 exit 0

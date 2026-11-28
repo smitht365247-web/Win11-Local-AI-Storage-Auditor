@@ -1,5 +1,6 @@
 @echo off
 setlocal DisableDelayedExpansion
+cd /d "%~dp0"
 title Windows 11 Local AI Storage Auditor (v1.2)
 
 :START

@@ -1,3 +1,14 @@
+v1.2 (r3) (2026-11-28) - hardening pass
+- README and CHANGELOG now show the same version as the script (they still
+  said v1.0).
+- Links and cloud placeholders that are deliberately not followed are now
+  counted in a new LinksSkipped column instead of SkippedPaths, so
+  SkippedPaths only means "could not be read". A warning is printed when
+  anything could not be read.
+- No longer fails when USERPROFILE or LOCALAPPDATA is not set.
+- If the reports cannot be written next to the toolkit, they are saved in
+  Documents\AI-Storage-Audit instead.
+
 v1.0 (2026-11-25)
 - Initial read-only release: audits Ollama, HuggingFace, Whisper, PyTorch,
   and pip caches plus optional -ExtraPaths.

@@ -1,5 +1,9 @@
 # Windows 11 Local AI Storage Auditor (Portable)
 
+> **Prefer a 1-click `.zip` with verified SHA-256 checksums?**
+> Download the free portable launcher package (`$0+`) on [Gumroad](https://smitht365.gumroad.com/l/zhagpn?utm_source=github&utm_medium=readme&utm_campaign=storage_auditor) — includes `.bat` launcher, offline README, and SHA-256 verification.
+> Want to safely move `OLLAMA_MODELS` off C: with preflight checks, or unlock all 6 Pro Windows 11 PowerShell toolkits? Use code **`GITHUB20`** at checkout for **20% off** the [Complete 6-in-1 PowerShell Suite](https://smitht365.gumroad.com/l/pkbvs?utm_source=github&utm_medium=readme&utm_campaign=storage_auditor) (`$49` -> `$39.20`).
+
 **Free, 100% offline, zero-install Windows 10/11 PowerShell utility** that audits SSD space used by Ollama, HuggingFace, Whisper, PyTorch, and pip caches and flags oversized or orphaned model blobs - strictly read-only, no Python or Docker required (Windows PowerShell 5.1 compatible).
 
 - **Verified Release ZIP (Gumroad `$0+`):** https://smitht365.gumroad.com/l/zhagpn

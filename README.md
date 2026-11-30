@@ -2,7 +2,7 @@
 
 > **Prefer a 1-click `.zip` with verified SHA-256 checksums?**
 > Download the free portable launcher package (`$0+`) on [Gumroad](https://smitht365.gumroad.com/l/zhagpn?utm_source=github&utm_medium=readme&utm_campaign=storage_auditor) — includes `.bat` launcher, offline README, and SHA-256 verification.
-> Want to safely move `OLLAMA_MODELS` off C: with preflight checks, or unlock all 6 Pro Windows 11 PowerShell toolkits? Use code **`GITHUB20`** at checkout for **20% off** the [Complete 6-in-1 PowerShell Suite](https://smitht365.gumroad.com/l/pkbvs?utm_source=github&utm_medium=readme&utm_campaign=storage_auditor) (`$49` -> `$39.20`).
+> Need to move your Ollama model library off C: to another SSD with preflight checks and a 1-click undo script? Grab **[Ollama 1-Click Command Center ($15.20 USD — 20% off auto-applied)](https://smitht365.gumroad.com/l/lfbyfh/GITHUB20)** (list `$19`, 14-day refund guarantee).
 
 **Free, 100% offline, zero-install Windows 10/11 PowerShell utility** that audits SSD space used by Ollama, HuggingFace, Whisper, PyTorch, and pip caches and flags oversized or orphaned model blobs - strictly read-only, no Python or Docker required (Windows PowerShell 5.1 compatible).
 
@@ -15,7 +15,7 @@
 3. Double-click `RUN_STORAGE_AUDITOR.bat` (or run `Audit-AI-Storage.ps1` in PowerShell) to generate console + Excel-ready UTF-8 CSV reports (`ai_storage_audit_*.csv` and `ai_storage_flagged_*.csv`).
 
 ## Free Scanner vs. Paid Pro Toolkit
-| Capability | Storage Auditor (`$0+` Free) | [Ollama 1-Click Command Center (`$19`)](https://smitht365.gumroad.com/l/lfbyfh) | [3-in-1 Local AI Suite (`$29`, Save `$28`)](https://smitht365.gumroad.com/l/pfsgkz) |
+| Capability | Storage Auditor (`$0+` Free) | [Ollama 1-Click Command Center (`$19`)](https://smitht365.gumroad.com/l/lfbyfh/GITHUB20) | [3-in-1 Local AI Suite (`$29`, Save `$28`)](https://smitht365.gumroad.com/l/pfsgkz) |
 | :--- | :---: | :---: | :---: |
 | Audit Ollama, HF, Whisper, PyTorch & pip cache sizes | Yes | - | - |
 | Flag `>= 2 GB` blobs & partial/orphaned downloads | Yes | - | - |
